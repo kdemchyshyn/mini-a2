@@ -14,6 +14,13 @@ public sealed record GameInfo(
 
 public sealed class GameMode
 {
+    public event Action<string>? OnError;
+    public event Action<GameInfo>? OnMapUpdate;
+    public event Action<GameEvent>? OnPetTurn;
+    
+    public event Action? OnVictory;
+    public event Action? OnDefeat;
+
     private GameState state;
     private readonly APCounter apCnt;
     private readonly TurnCounter turnCnt;
@@ -47,61 +54,74 @@ public sealed class GameMode
         robot.ReceiveDamage(maxBattery - battery);
     }
 
-    public GameEvent? MoveRobot(Direction direction)
+    public void StartGame()
+    {
+        OnMapUpdate?.Invoke(RenderInformation());
+    }
+    
+    public void MoveRobot(Position direction)
     {
         var target = robot.Pos with
         {
-            X = robot.Pos.X + (direction.Axis == 0 ? direction.Step : 0),
-            Y = robot.Pos.Y + (direction.Axis == 1 ? direction.Step : 0),
+            X = robot.Pos.X + direction.X,
+            Y = robot.Pos.Y + direction.Y,
         };
 
         var error = robot.Move(map, target);
-        if (error != null) return error;
+        if (error != null)
+        {
+            OnError?.Invoke(((ErrorEvent)error).Message);
+            return;
+        }
 
         apCnt.Decrement();
         UpdateGameState();
-        return null;
+        OnMapUpdate?.Invoke(RenderInformation());
     }
 
-    public GameEvent? Clean()
+    public void Clean()
     {
         var error =  robot.Clean(map);
-        if (error != null) return error;
+        if (error != null)
+        {
+            OnError?.Invoke(((ErrorEvent)error).Message);
+            return;
+        }
 
         apCnt.Decrement();
         UpdateGameState();
-        return null;
+        OnMapUpdate?.Invoke(RenderInformation());
     }
 
-    public bool Wait()
+    public void Wait()
     {
         while (apCnt.Value > 0)
             apCnt.Decrement();
-        return true;
     }
 
     public bool IsRobotTurn() => apCnt.Value > 0;
 
-    public IReadOnlyList<GameEvent> EnemiesTurn()
+    public void EnemiesTurn()
     {
-        var enemiesEvents = new List<GameEvent>();
-        
         foreach (var pet in pets)
         {
-            enemiesEvents.Add(pet.MakeTurn(robot, map));
-            UpdateGameState();
+            var petEvent = pet.MakeTurn(robot, map);
+            if (petEvent is ErrorEvent error) OnError?.Invoke(error.Message);
+            else OnPetTurn?.Invoke(petEvent);
             
-            if (state != GameState.InProcess) return enemiesEvents;
+            UpdateGameState();
+            if (state != GameState.InProcess) return;
         }
 
         robot.FinishTurn(map);
         UpdateGameState();
         apCnt.Reset();
         turnCnt.Increment();
-        return enemiesEvents;
+        
+        OnMapUpdate?.Invoke(RenderInformation());
     }
 
-    public GameInfo RenderInformation()
+    private GameInfo RenderInformation()
     {
         return new GameInfo(
             turnCnt.Value, 
@@ -112,16 +132,20 @@ public sealed class GameMode
             map);
     }
 
-    public GameState UpdateGameState()
+    private void UpdateGameState()
     {
-        if (state != GameState.InProcess) return state;
-
+        if (state != GameState.InProcess) return;
+            
         if (map.Dust.Count == 0)
+        {
             state = GameState.Victory;
+            OnVictory?.Invoke();
+        }
         else if (robot.Battery <= 0)
+        {
             state = GameState.Defeat;
-
-        return state;
+            OnDefeat?.Invoke();
+        }
     }
 
     public GameSnapshot Save() =>

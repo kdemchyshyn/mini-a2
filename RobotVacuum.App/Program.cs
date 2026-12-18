@@ -1,5 +1,6 @@
-using RobotVacuum.App;
 using RobotVacuum.Infrastructure;
+using RobotVacuum.Presenter;
+using RobotVacuum.View;
 
 var saveService = new JSONSaveService();
-new Application(saveService, saveService).Run();
+new RobotVacuumPresenter(new ConsoleView(), saveService, saveService).Run();
