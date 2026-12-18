@@ -1,8 +1,9 @@
 using System.Text.Json;
+using RobotVacuum.Presenter;
 using RobotVacuum.Model;
 using RobotVacuumMapStarter;
 
-namespace RobotVacuum.App;
+namespace RobotVacuum.Infrastructure;
 
 public sealed class JSONSaveService : IGameSaver, IGameLoader
 {

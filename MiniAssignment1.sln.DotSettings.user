@@ -3,9 +3,5 @@
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=7d44bb27_002D1b55_002D47b4_002Db9dc_002D2f5ca63f8da7/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="GameRulesTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;xUnit::66C2719C-3478-4FD8-DF39-4A4A059D8950::net10.0::RobotVacuum.Tests.GameRulesTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;xUnit::66C2719C-3478-4FD8-DF39-4A4A059D8950::net10.0::RobotVacuum.Tests.PetTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;xUnit::66C2719C-3478-4FD8-DF39-4A4A059D8950::net10.0::RobotVacuum.Tests.SaveLoadTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
+  &lt;Project Location="D:\Projects\SoftwareArchitecture\a1-a2\mini-a2\RobotVacuum.Tests" Presentation="&amp;lt;RobotVacuum.Tests&amp;gt;" /&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

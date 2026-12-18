@@ -1,7 +1,7 @@
 using RobotVacuumMapStarter;
 using Xunit;
 
-namespace RobotVacuumMapStarter.Tests;
+namespace RobotVacuum.Tests;
 
 public sealed class MapGeneratorTests
 {

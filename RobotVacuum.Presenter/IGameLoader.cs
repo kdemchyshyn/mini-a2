@@ -1,4 +1,6 @@
-namespace RobotVacuum.Model;
+using RobotVacuum.Model;
+
+namespace RobotVacuum.Presenter;
 
 public interface IGameLoader
 {

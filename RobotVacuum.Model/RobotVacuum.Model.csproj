@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <InternalsVisibleTo Include="RobotVacuum.App" />
+        <InternalsVisibleTo Include="RobotVacuum.Infrastructure" />
         <InternalsVisibleTo Include="RobotVacuum.Tests" />
     </ItemGroup>
 

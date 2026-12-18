@@ -6,6 +6,9 @@
 
     <ItemGroup>
         <ProjectReference Include="../RobotVacuum.Model/RobotVacuum.Model.csproj" />
+        <ProjectReference Include="..\RobotVacuum.Infrastructure\RobotVacuum.Infrastructure.csproj" />
+        <ProjectReference Include="..\RobotVacuum.Presenter\RobotVacuum.Presenter.csproj" />
+        <ProjectReference Include="..\RobotVacuum.View\RobotVacuum.View.csproj" />
     </ItemGroup>
 
 </Project>

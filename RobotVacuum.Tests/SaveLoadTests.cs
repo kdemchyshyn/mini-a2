@@ -1,4 +1,4 @@
-using RobotVacuum.App;
+using RobotVacuum.Infrastructure;
 using RobotVacuum.Model;
 using RobotVacuumMapStarter;
 using Xunit;

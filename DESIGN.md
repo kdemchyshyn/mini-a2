@@ -10,6 +10,8 @@ commit: ad41c61fd08c9c5f6662961926a52e6de5a2a7f8
 The diagram (file name) and a short description: projects and layers, what each is responsible for, and which way the
 dependencies go. Mark what changed compared with Mini Assignment 1.
 
+[Architecture diagram](./docs-diagram.mmd)
+
 Changes: now we divide our solution on 3 projects Presenter, Model and View. ...
 
 ## MVC or MVP
