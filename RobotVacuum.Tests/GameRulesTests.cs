@@ -29,8 +29,8 @@ public sealed class GameRulesTests
             """);
 
         string? error = null;
-        game.Error += m => error = m;
-        game.MoveRobot(Direction.Up);
+        game.OnError += m => error = m;
+        game.MoveRobot(new Position(0, -1));
         Assert.NotNull(error);
 
         AssertNothingSpent(game);
@@ -47,8 +47,8 @@ public sealed class GameRulesTests
             """);
 
         string? error = null;
-        game.Error += m => error = m;
-        game.MoveRobot(Direction.Right);
+        game.OnError += m => error = m;
+        game.MoveRobot(new Position(1, 0));
         Assert.NotNull(error);
 
         AssertNothingSpent(game);
@@ -64,7 +64,7 @@ public sealed class GameRulesTests
             """);
 
         string? error = null;
-        game.Error += m => error = m;
+        game.OnError += m => error = m;
         game.Clean();
         Assert.NotNull(error);
 
@@ -80,7 +80,7 @@ public sealed class GameRulesTests
             #####
             """);
 
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
 
         var s = game.Save();
         Assert.Equal(1, s.AP);
@@ -122,7 +122,7 @@ public sealed class GameRulesTests
             #####
             """);
 
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
         Assert.Equal(19, game.Save().Battery);
         game.Wait();
         game.EnemiesTurn();
@@ -142,10 +142,10 @@ public sealed class GameRulesTests
             #####
             """);
 
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
         game.Clean();
 
-        Assert.Equal(GameState.Victory, game.UpdateGameState());
+        Assert.Equal(GameState.Victory, game.Save().State);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class GameRulesTests
             #####
             """, ap: 2, battery: 2);
 
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
         game.Clean();
 
         var s = game.Save();
@@ -174,7 +174,7 @@ public sealed class GameRulesTests
             #####
             """, ap: 2, battery: 1);
 
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
 
         var s = game.Save();
         Assert.Equal(0, s.Battery);

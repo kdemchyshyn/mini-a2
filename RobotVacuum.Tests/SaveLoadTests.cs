@@ -44,7 +44,7 @@ public sealed class SaveLoadTests : IDisposable
     public void GeneratedGameIsRestoredInTheMiddleOfATurn()
     {
         var game = new GameMode(new MapGenerator().Generate(5));
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
 
         var loaded = SaveAndLoad(game);
 
@@ -71,7 +71,7 @@ public sealed class SaveLoadTests : IDisposable
             game.Wait();
             game.EnemiesTurn();
         }
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
         var before = game.Save();
         Assert.Equal(new[] { PetKind.Dog, PetKind.Cat }, before.Map.Pets.Select(p => p.Kind));
         Assert.True(before.Map.Pets[0].Position.Y > before.Map.Pets[1].Position.Y);
@@ -87,7 +87,7 @@ public sealed class SaveLoadTests : IDisposable
     public void LoadedGameContinuesWithoutRefillingActionPoints()
     {
         var game = new GameMode(new MapGenerator().Generate(5));
-        game.MoveRobot(Direction.Right);
+        game.MoveRobot(new Position(1, 0));
 
         var loaded = SaveAndLoad(game);
 
