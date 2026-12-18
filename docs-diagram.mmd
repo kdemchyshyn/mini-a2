@@ -1,0 +1,325 @@
+classDiagram
+namespace RobotVacuumMapStarter {
+    class Tile:::enum {
+        <<enum>>
+        Wall
+        Floor
+        Charger
+    }
+
+    class PetKind:::enum {
+        <<enum>>
+        Cat
+        Dog
+    }
+
+    class Position:::struct {
+        <<readonly record struct>>
+        +int X
+        +int Y
+        +IEnumerable~Position~ Neighbours()
+    }
+
+    class PetSpawn:::record {
+        <<sealed record>>
+        +PetKind Kind
+        +Position Position
+    }
+
+    class Map:::cls {
+        <<sealed class>>
+        -Tile[,] tiles
+        -List~Position~ dust
+        -List~PetSpawn~ pets
+        +int Width
+        +int Height
+        +int? Seed
+        +Position RobotPosition
+        +IReadOnlyList~Position~ Dust
+        +IReadOnlyList~PetSpawn~ Pets
+        +Tile this[int x, int y]
+        +Tile this[Position position]
+        ~Map(Tile[,] tiles, int? seed, Position robotStart, IEnumerable~Position~ dust, IEnumerable~PetSpawn~ pets)
+        +bool Contains(Position position)
+        +bool IsWalkable(Position position)
+        +bool ModifyDust(Position position, bool add)
+        +bool ChangePetPosition(Position from, Position to)
+        +bool MoveRobot(Position to)
+    }
+
+    class MapGenerator:::cls {
+        <<sealed class>>
+        +Map Generate(int seed, int width, int height)
+    }
+
+    class MapText:::cls {
+        <<static class>>
+        +string Legend
+        +Map Parse(string text)
+        +string Render(Map map)
+    }
+}
+
+namespace Model {
+    class GameState:::enum {
+        <<enum>>
+        InProcess
+        Victory
+        Defeat
+    }
+
+    class Direction:::record {
+        <<sealed record>>
+        +int Axis
+        +int Step
+        -Direction(int axis, int step)
+        +static Direction Up
+        +static Direction Down
+        +static Direction Left
+        +static Direction Right
+    }
+
+    class GameEvent:::abstractRecord {
+        <<abstract record>>
+    }
+
+    class ErrorEvent:::record {
+        <<sealed record>>
+        +string Message
+    }
+
+    class CatTurnEvent:::record {
+        <<sealed record>>
+        +PetKind Kind
+        +Position Pos
+        +bool leftDust
+    }
+
+    class DogTurnEvent:::record {
+        <<sealed record>>
+        +PetKind Kind
+        +Position Pos
+        +bool Bite
+        +int Battery
+    }
+
+    class GameInfo:::record {
+        <<sealed record>>
+        +int Turn
+        +int Battery
+        +int MaxBattery
+        +int AP
+        +int APMax
+        +int Dust
+        +int Seed
+        +Map map
+    }
+
+    class GameSnapshot:::record {
+        <<sealed record>>
+        +GameState State
+        +int Turn
+        +int AP
+        +int APMax
+        +int Battery
+        +int BatteryMax
+        +Map Map
+    }
+
+    class IMovable:::iface {
+        <<interface>>
+        +Position Pos
+        +GameEvent? Move(Map map, Position position)
+    }
+
+    class IPet:::iface {
+        <<interface>>
+        +PetKind Kind
+        +GameEvent MakeTurn(Robot robot, Map map)
+    }
+
+    class Cat:::cls {
+        <<sealed class>>
+        -Random random
+        -double DustChance
+        +Cat(Position pos, int seed)
+        -bool LeaveDust(Map map)
+    }
+
+    class Dog:::cls {
+        <<sealed class>>
+        -int BiteDamage
+        +Dog(Position pos)
+        -void BiteRobot(Robot robot)
+        -Position StepTowards(Position target)
+    }
+
+    class Robot:::cls {
+        <<sealed class>>
+        +int MaxBattery
+        +int Battery
+        +Robot(Position pos, int maxBattery)
+        +GameEvent? Clean(Map map)
+        +void FinishTurn(Map map)
+        +void ReceiveDamage(int damage)
+        -void DecrementBattery(int amount)
+        -void Charging()
+    }
+
+    class GameMode:::cls {
+        <<sealed class>>
+        -GameState state
+        -APCounter apCnt
+        -TurnCounter turnCnt
+        -Robot robot
+        -List~IPet~ pets
+        -Map map
+
+        +GameMode(Map map)
+        ~GameMode(GameState state, int ap, int apMax, int turn, Map map, int battery, int maxBattery)
+
+        +GameEvent? MoveRobot(Direction direction)
+        +GameEvent? Clean()
+        +bool Wait()
+        +bool IsRobotTurn()
+        +IReadOnlyList~GameEvent~ EnemiesTurn()
+        +GameInfo RenderInformation()
+        +GameState UpdateGameState()
+        +GameSnapshot Save()
+    }
+
+    class ICounter:::iface {
+        <<interface>>
+        +int Value
+        +void Reset()
+        +void Decrement()
+        +void Increment()
+    }
+
+    class APCounter:::cls {
+        <<sealed class>>
+        +int MaxValue
+        +APCounter(int ap)
+    }
+
+    class TurnCounter:::cls {
+        <<class>>
+        +TurnCounter(int value)
+    }
+
+    class IGameSaver:::iface {
+        <<interface>>
+        +bool Save(string path, GameMode game)
+    }
+
+    class IGameLoader:::iface {
+        <<interface>>
+        +GameMode? Load(string path)
+    }
+}
+
+namespace App {
+    class Application:::cls {
+        <<sealed class>>
+        -GameMode? game
+        -Dictionary~string, Direction~ dirMapping
+        -IGameSaver saver
+        -IGameLoader loader
+
+        +Application(IGameSaver saver, IGameLoader loader)
+        +void Run()
+        -void Start(string[] parts)
+        -bool Clean()
+        -void Save(string[] parts)
+        -void Load(string[] parts)
+        -bool? Move(string[] parts)
+        -void AfterRobotAction()
+        -void PrintGameInfo()
+        -void PrintEnemies(GameEvent gameEvent)
+    }
+
+    class JSONSaveService:::cls {
+        <<sealed class>>
+        +bool Save(string path, GameMode game)
+        +GameMode? Load(string path)
+        -SaveData ToData(GameSnapshot s)
+        -GameMode Restore(SaveData data)
+        -Map MapFromTiles(MapData saved)
+    }
+}
+
+%% Наслідування та реалізація (-->)
+IPet --> IMovable
+Robot --> IMovable
+Cat --> IPet
+Dog --> IPet
+APCounter --> ICounter
+TurnCounter --> ICounter
+ErrorEvent --> GameEvent
+CatTurnEvent --> GameEvent
+DogTurnEvent --> GameEvent
+JSONSaveService --> IGameSaver
+JSONSaveService --> IGameLoader
+
+%% Використання / залежності (..>)
+IMovable ..> Position
+IMovable ..> Map
+IMovable ..> GameEvent
+IPet ..> PetKind
+IPet ..> Map
+IPet ..> Robot
+IPet ..> GameEvent
+Cat ..> Map
+Cat ..> CatTurnEvent
+Cat ..> ErrorEvent
+Dog ..> Map
+Dog ..> Robot
+Dog ..> DogTurnEvent
+Dog ..> ErrorEvent
+Robot ..> Map
+Robot ..> Tile
+Robot ..> ErrorEvent
+PetSpawn ..> PetKind
+PetSpawn ..> Position
+Map ..> Tile
+Map ..> Position
+Map ..> PetSpawn
+MapGenerator ..> Map
+MapText ..> Map
+GameInfo ..> Map
+GameSnapshot ..> GameState
+GameSnapshot ..> Map
+IGameSaver ..> GameMode
+IGameLoader ..> GameMode
+GameMode ..> GameState
+GameMode ..> Robot
+GameMode ..> IPet
+GameMode ..> Cat
+GameMode ..> Dog
+GameMode ..> Map
+GameMode ..> Direction
+GameMode ..> GameEvent
+GameMode ..> GameInfo
+GameMode ..> GameSnapshot
+GameMode ..> APCounter
+GameMode ..> TurnCounter
+Application ..> GameMode
+Application ..> GameState
+Application ..> Direction
+Application ..> GameEvent
+Application ..> GameInfo
+Application ..> IGameSaver
+Application ..> IGameLoader
+Application ..> MapGenerator
+Application ..> MapText
+JSONSaveService ..> GameMode
+JSONSaveService ..> GameSnapshot
+JSONSaveService ..> Map
+
+%% Styling
+classDef record fill:#ffcdd2,stroke:#e53935,color:#000000
+classDef abstractRecord fill:#fff9c4,stroke:#fbc02d,color:#000000
+classDef cls fill:#c8e6c9,stroke:#43a047,color:#000000
+classDef iface fill:#bbdefb,stroke:#1e88e5,color:#000000
+classDef enum fill:#e1bee7,stroke:#8e24aa,color:#000000
+classDef struct fill:#ffe0b2,stroke:#fb8c00,color:#000000
