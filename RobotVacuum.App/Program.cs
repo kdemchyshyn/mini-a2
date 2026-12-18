@@ -3,4 +3,4 @@ using RobotVacuum.Presenter;
 using RobotVacuum.View;
 
 var saveService = new JSONSaveService();
-new RobotVacuumPresenter(new ConsoleView(), saveService, saveService).Run();
+new RobotVacuumPresenter(new GUIView(), saveService, saveService).Run();
