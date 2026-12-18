@@ -8,11 +8,12 @@ public sealed class RobotVacuumPresenter
 {
     private readonly IRobotVacuumView view;
     private GameMode? game;
+    private bool enemiesTurn;
 
     private readonly Dictionary<string, Position> dirMapping = new()
     {
-        ["up"] = new Position(0, 1),
-        ["down"] = new Position(0, -1),
+        ["up"] = new Position(0, -1),
+        ["down"] = new Position(0, 1),
         ["left"] = new Position(-1, 0),
         ["right"] = new Position(1, 0),
     };
@@ -36,7 +37,9 @@ public sealed class RobotVacuumPresenter
             if (game is not null && !game.IsRobotTurn())
             {
                 view.ClearScreen();
+                enemiesTurn = true;
                 game.EnemiesTurn();
+                enemiesTurn = false;
                 continue;
             }
 
@@ -134,6 +137,7 @@ public sealed class RobotVacuumPresenter
     
     private void OnMapUpdate(GameInfo info)
     {
+        if (!enemiesTurn) view.ClearScreen();
         view.ShowMap(MapText.Render(info.map).ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries));
         view.ShowLegend();
         view.ShowGameInfo(info.Turn, info.Battery, info.MaxBattery, info.AP, info.APMax, info.Dust, info.Seed);
